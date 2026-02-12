@@ -20,7 +20,7 @@ export const getJournalTool = createTool({
   }),
   handle: async ({ target_date, order_by, status, area_id, time_of_day, include_logs = true }) => {
     try {
-      const habits = await habitifyClient.getJournal({
+      const response = await habitifyClient.getJournal({
         target_date,
         order_by,
         status,
@@ -28,8 +28,12 @@ export const getJournalTool = createTool({
         time_of_day,
       })
 
+      // Extract habits array from API response (format: { message, data: [...], version, status })
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const habits: any[] = (response as { data?: any[] })?.data || (response as any[])
+
       // Enrich completed habits with log timestamps
-      if (include_logs && habits) {
+      if (include_logs && Array.isArray(habits)) {
         // Parse target_date to determine date range for log fetching
         const targetDate = target_date ? new Date(target_date) : new Date()
 
@@ -47,12 +51,14 @@ export const getJournalTool = createTool({
           habits.map(async (habit) => {
             if (habit.status === 'completed' && habit.id) {
               try {
-                const logs = await habitifyClient.getLogs({
+                const logsResponse = await habitifyClient.getLogs({
                   habit_id: habit.id,
                   from: fromStr,
                   to: toStr,
                 })
-                return { ...habit, logs: logs || [] }
+                // Extract logs array from API response
+                const logs = (logsResponse as { data?: unknown[] })?.data || logsResponse || []
+                return { ...habit, logs }
               } catch {
                 // If log fetching fails, return habit without logs
                 return habit
