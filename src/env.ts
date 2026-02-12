@@ -1,8 +1,14 @@
 import dotenv from 'dotenv'
 import { z } from 'zod'
+import { fileURLToPath } from 'url'
+import { dirname, join } from 'path'
 
-// Load environment variables
-dotenv.config()
+// Get the directory of this file
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = dirname(__filename)
+
+// Load environment variables from project root
+dotenv.config({ path: join(__dirname, '../.env') })
 
 // Environment configuration schema
 export const envSchema = z.object({

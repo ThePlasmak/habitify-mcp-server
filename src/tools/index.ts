@@ -25,6 +25,7 @@ export { updateActionTool } from './update-action.js'
 
 // Note tools
 export { addTextNoteTool } from './add-text-note.js'
+export { addImageNoteTool } from './add-image-note.js'
 export { deleteNoteTool } from './delete-note.js'
 export { deleteNotesTool } from './delete-notes.js'
 export { getNotesTool } from './get-notes.js'
